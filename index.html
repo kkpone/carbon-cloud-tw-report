@@ -231,7 +231,7 @@
             </div>
             <div class="card" style="margin-bottom:0">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>台湾版 ISO 14064-1:2018 报告书模板</b><span class="tag tag-green">10章 / 21表</span></div>
-              <p style="color:var(--muted);font-size:12px;margin:0 0 12px">参照太康 ISO 标注版，表4（5维重大间接评分）、表6（类别1~4鉴别）、表7（类别1子类×7气体）、表10/11（全公司与各厂区）、表17（10位小数系数）、表20~25（定量+定性不确定性）均为可编辑动态表。</p>
+              <p style="color:var(--muted);font-size:12px;margin:0 0 12px">参照太康 ISO 标注版，表4（沿用平台4维重大间接评价 evaluateList）、表6（类别1~4鉴别）、表7（类别1子类×7气体）、表10/11（全公司与各厂区）、表17（10位小数系数）、表20~25（定量+定性不确定性）均为可编辑动态表；配套太康 6 Sheet 盘查清册。</p>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
                 <a class="btn btn-sm" href="./templates/%E5%8F%B0%E7%81%A3%E7%89%88_%E6%BA%AB%E5%AE%A4%E6%B0%A3%E9%AB%94%E7%9B%A4%E6%9F%A5%E5%A0%B1%E5%91%8A%E6%9B%B8%E6%A8%A1%E7%89%88_ISO14064.docx" download>下载报告书模板 (.docx)</a>
                 <a class="btn btn-sm" href="./templates/%E5%8F%B0%E7%81%A3%E7%89%88_%E6%BA%AB%E5%AE%A4%E6%B0%A3%E9%AB%94%E7%9B%A4%E6%9F%A5%E6%B8%85%E5%86%8A%E6%A8%A1%E7%89%88_ISO14064.xlsx" download>下载盘查清册模板 (.xlsx)</a>
@@ -281,7 +281,6 @@
     6: '清册文件ISO版',
     7: '台湾版完整报告（GHG Protocol）',
     8: '台湾版完整报告（ISO 14064-1:2018）',
-    9: '台湾版盘查清册（ISO + GHG）',
   };
   const LANG_LABELS = { '1': '简体中文', '2': 'English', '3': '繁體中文' };
   const REPORT_LIST = [
@@ -345,7 +344,6 @@
       mainName: val('f_mainName'),
       mainPhone: val('f_mainPhone'),
       mainEmail: val('f_mainEmail'),
-      twExt: {},
     };
   }
 
@@ -366,14 +364,10 @@
         <tr><th>核算年份</th><td>${esc(d.year)} 年度</td><th>报告语言</th><td>${esc(LANG_LABELS[d.languageType])}</td></tr>
         <tr><th>报告负责人</th><td>${esc(d.mainName)}</td><th>联系电话</th><td>${esc(d.mainPhone)}</td></tr>
       </table>
-      <div style='font-weight:600;margin-bottom:8px'>台湾版扩展参数（twReportExt）</div>
-      <table class='desc-table'>
-        <tr><th>报告版本号</th><td>${esc(d.twExt.versionNo)}</td><th>代表人</th><td>${esc(d.twExt.representativeName)}</td></tr>
-        <tr><th>统一编号</th><td>${esc(d.twExt.taxId)}</td><th>资本总额</th><td>${esc(d.twExt.capitalAmount)}</td></tr>
-        <tr><th>核准人 / 审查人</th><td>${esc(d.twExt.approver)} / ${esc(d.twExt.reviewer)}</td><th>外部查验机构</th><td>${esc(d.twExt.externalVerifier)}</td></tr>
-        <tr><th>显著性 / 实质性门槛</th><td>${esc(d.twExt.significanceThreshold)}% / ${esc(d.twExt.materialityThreshold)}%</td><th>电力排碳系数</th><td>${esc(d.twExt.powerFactorValue)} (${esc(d.twExt.powerFactorYear)})</td></tr>
-        <tr><th>控管与减量措施</th><td colspan='3' style='white-space:pre-line'>${esc(d.twExt.controlMeasures)}</td></tr>
-      </table>
+      <div style='font-weight:600;margin-bottom:8px'>非平台静态字段说明</div>
+      <div style='padding:10px 12px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:6px;font-size:12px;color:#374151;margin-bottom:10px'>
+        本期采用<b>零新增表单录入项</b>方案：统一编号、代表人、核准/审查签核栏、外部查验机构及特殊分摊备注等非平台静态字段，均已在导出的 Word/Excel 模板中预置台湾默认文案或「（請填寫...）」提示，导出后直接手动补充。
+      </div>
       <div style='font-size:12px;color:#6b7280'>提示：点击右下角按钮将直接加载真实 .docx 模板并替换所有 {{...}} 占位符后下载到本地。</div>
     `;
     document.getElementById('previewModal').classList.add('open');
@@ -387,7 +381,7 @@
     const d = collectFormData();
     if (!d.versionTypeList.length) { showToast('请至少选择一个报告版本'); return; }
     d.versionTypeList.forEach(ver => {
-      const kind = ver === 7 ? 'ghg' : ver === 8 ? 'iso' : ver === 9 ? 'inv' : 'std';
+      const kind = ver === 7 ? 'ghg' : ver === 8 ? 'iso' : 'std';
       REPORT_LIST.unshift({
         id: Date.now() + Math.floor(Math.random() * 100),
         name: d.reportName,
@@ -409,13 +403,11 @@
         ? `<button class='btn-link' onclick="exportRenderedDocx('ghg')">导出台湾版 GHG (.docx)</button>`
         : r.kind === 'iso'
         ? `<button class='btn-link' onclick="exportRenderedDocx('iso')">导出台湾版 ISO (.docx)</button>`
-        : r.kind === 'inv'
-        ? `<button class='btn-link' onclick="showToast('台湾版清册支持按 ISO+GHG 双表导出 Excel（后端对接中）')">导出清册 (.xlsx)</button>`
         : `<button class='btn-link' onclick="showToast('标准版报告沿用既有后端导出接口')">下载</button>`;
       return `<tr>
         <td>${idx + 1}</td>
         <td>${r.name}</td>
-        <td><span class='tag ${r.ver===7?'tag-blue':r.ver===8?'tag-green':r.ver===9?'tag-purple':'tag-teal'}'>${VERSION_LABELS[r.ver] || r.ver}</span></td>
+        <td><span class='tag ${r.ver===7?'tag-blue':r.ver===8?'tag-green':'tag-teal'}'>${VERSION_LABELS[r.ver] || r.ver}</span></td>
         <td>${r.year}</td>
         <td>${LANG_LABELS[r.lang] || '-'}</td>
         <td>${r.total}</td>
@@ -469,9 +461,8 @@
         '{{qualitativeUnc.grade1Count}}': '42', '{{qualitativeUnc.grade2Count}}': '6', '{{qualitativeUnc.grade3Count}}': '0',
         '{{quantUncSummary.assessedEmission}}': '63.3250', '{{quantUncSummary.cat12Total}}': '74.9853', '{{quantUncSummary.coverageRatio}}': '84.45',
         '{{quantUncSummary.lower}}': '-6.17', '{{quantUncSummary.upper}}': '+6.22',
-        '{{@signatureImg}}': '', '{{@orgChartImg}}': '[組織架構圖由控制計劃自動帶入]', '{{@sitePieChartImg}}': '[各據點排放占比圖由後端自動生成]',
+'{{@orgChartImg}}': '[組織架構圖由控制計劃自動帶入]', '{{@sitePieChartImg}}': '[各據點排放占比圖由後端自動生成]',
       };
-      Object.entries(d.twExt).forEach(([k, v]) => { replacements['{{twExt.' + k + '}}'] = v; });
 
       for (const fname of Object.keys(zip.files)) {
         if (fname.startsWith('word/') && fname.endsWith('.xml')) {
