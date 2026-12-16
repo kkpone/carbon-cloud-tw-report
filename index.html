@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>碳云｜企业碳核算报告（含台湾版 ISO 14064 / GHG Protocol 导出原型）</title>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-hover: #0d9488;
+      --primary-bg: #f0fdfa;
+      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --blue: #1677ff;
+      --blue-bg: #e6f4ff;
+      --green: #16a34a;
+      --green-bg: #f0fdf4;
+      --purple: #7c3aed;
+      --purple-bg: #f5f3ff;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', 'PingFang SC', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; }
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar { width: 224px; background: #0f172a; color: #cbd5e1; padding: 18px 0; flex-shrink: 0; display: flex; flex-direction: column; }
+    .brand { padding: 0 20px 18px; border-bottom: 1px solid #1e293b; font-size: 16px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: #14b8a6; }
+    .nav-group { padding: 14px 12px 4px; font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: .04em; }
+    .nav-item { padding: 10px 20px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: #cbd5e1; border-left: 3px solid transparent; transition: .15s; }
+    .nav-item:hover { background: #1e293b; color: #fff; }
+    .nav-item.active { background: rgba(20,184,166,.16); color: #5eead4; border-left-color: #14b8a6; font-weight: 600; }
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar { height: 54px; background: #fff; border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; }
+    .breadcrumb { color: var(--muted); font-size: 13px; }
+    .breadcrumb b { color: var(--text); font-weight: 600; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .content { padding: 20px 24px 80px; max-width: 1280px; width: 100%; margin: 0 auto; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; margin-bottom: 16px; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .card-title { font-size: 15px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 8px; }
+    .card-title::before { content: ''; width: 3px; height: 15px; background: var(--primary); border-radius: 2px; display: inline-block; }
+    .card-sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; }
+    .col-span-2 { grid-column: span 2; }
+    .col-span-3 { grid-column: span 3; }
+    .field label { display: block; font-size: 13px; color: #374151; margin-bottom: 6px; font-weight: 500; }
+    .req { color: #dc2626; margin-right: 2px; }
+    input[type='text'], input[type='number'], select, textarea {
+      width: 100%; border: 1px solid #d1d5db; border-radius: 6px; padding: 7px 10px; font-size: 13px; color: var(--text); background: #fff; transition: border-color .15s;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(15,118,110,.12); }
+    textarea { resize: vertical; }
+    .radio-row, .check-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding-top: 4px; }
+    .radio-item, .check-item { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13px; color: #1f2937; }
+    .version-group { margin-bottom: 14px; }
+    .version-group-title { font-size: 13px; font-weight: 600; color: #1f2937; margin-bottom: 8px; }
+    .tag { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+    .tag-blue { background: var(--blue-bg); color: var(--blue); border: 1px solid #91caff; }
+    .tag-green { background: var(--green-bg); color: var(--green); border: 1px solid #86efac; }
+    .tag-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid #c4b5fd; }
+    .tag-teal { background: var(--primary-bg); color: var(--primary); border: 1px solid #99f6e4; }
+    .btn { border: 1px solid #d1d5db; background: #fff; color: #1f2937; border-radius: 6px; padding: 7px 14px; font-size: 13px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: .15s; text-decoration: none; }
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: #fff; }
+    .btn-sm { padding: 4px 10px; font-size: 12px; }
+    .btn-link { border: none; background: transparent; color: var(--primary); padding: 2px 6px; }
+    .btn-link:hover { text-decoration: underline; }
+    .collapse-item { border: 1px solid var(--border); border-radius: 6px; margin-bottom: 10px; background: #fafafa; overflow: hidden; }
+    .collapse-head { padding: 11px 16px; cursor: pointer; font-weight: 600; font-size: 13px; display: flex; align-items: center; justify-content: space-between; user-select: none; background: #f8fafc; }
+    .collapse-body { padding: 16px; background: #fff; border-top: 1px solid var(--border); }
+    .collapse-item.closed .collapse-body { display: none; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+    th { background: #f9fafb; color: #4b5563; font-weight: 600; white-space: nowrap; }
+    .status-ok { color: #16a34a; font-weight: 500; }
+    .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 13px; z-index: 9999; box-shadow: 0 10px 25px rgba(0,0,0,.18); display: none; }
+    .footer-bar { position: fixed; bottom: 0; left: 224px; right: 0; height: 58px; background: #fff; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: center; gap: 12px; z-index: 50; }
+    .modal-mask { position: fixed; inset: 0; background: rgba(15,23,42,.5); display: none; align-items: center; justify-content: center; z-index: 200; padding: 20px; }
+    .modal-mask.open { display: flex; }
+    .modal { background: #fff; border-radius: 10px; max-width: 820px; width: 100%; max-height: 86vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+    .modal-head { padding: 14px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 15px; }
+    .modal-body { padding: 18px 20px; overflow-y: auto; }
+    .modal-foot { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+    .desc-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+    .desc-table th, .desc-table td { border: 1px solid var(--border); padding: 7px 10px; font-size: 12px; }
+    .desc-table th { background: #f8fafc; width: 19%; color: #475569; }
+    .desc-table td { width: 31%; color: #111827; }
+    .banner { background: var(--primary-bg); border: 1px solid #99f6e4; color: #115e59; border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .view { display: none; }
+    .view.active { display: block; }
+    @media (max-width: 960px) {
+      .sidebar { display: none; }
+      .footer-bar { left: 0; }
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .col-span-2, .col-span-3 { grid-column: span 1; }
+    }
+  </style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-dot"></span>碳阻迹碳云 · 企业碳核算</div>
+    <div class="nav-group">碳排放核算</div>
+    <div class="nav-item active" data-nav="add" onclick="switchView('add')">新增核算报告 <span class="tag tag-teal">台湾版</span></div>
+    <div class="nav-item" data-nav="list" onclick="switchView('list')">核算报告列表</div>
+    <div class="nav-group">台湾版模板中心</div>
+    <div class="nav-item" data-nav="templates" onclick="switchView('templates')">模板下载与字段映射</div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="breadcrumb">企业碳核算 / 核算报告 / <b id="crumbTitle">新增报告</b></div>
+      <div class="top-actions">
+        <button class="btn btn-sm" onclick="fillDemoData()">填入台湾企业示例数据</button>
+        <button class="btn btn-sm" onclick="switchView('templates')">查看空白模板</button>
+      </div>
+    </header>
+    <main class="content">
+      <!-- VIEW 1: ADD / EDIT REPORT -->
+      <section id="view-add" class="view active">
+        <div class="banner">
+          <span>本原型同步自碳云企业碳核算报告模块，已接入台湾版 ISO 14064-1:2018 与 GHG Protocol 完整报告配置，并支持在浏览器中直接按表单内容实时渲染并下载 .docx 报告书。</span>
+          <span class="tag tag-teal">支持实时生成 DOCX</span>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">基础信息</div></div>
+          <div class="grid-3">
+            <div class="field">
+              <label><span class="req">*</span>核算年份</label>
+              <select id="f_year" onchange="syncAutoReportName()">
+                <option value="2025">2025</option>
+                <option value="2026">2026</option>
+                <option value="2024">2024</option>
+              </select>
+            </div>
+            <div class="field">
+              <label><span class="req">*</span>核算组织</label>
+              <select id="f_org" onchange="syncAutoReportName()">
+                <option value="信邦電子股份有限公司（台北總部＋苗栗廠區）">信邦電子股份有限公司（台北總部＋苗栗廠區）</option>
+                <option value="太康精密股份有限公司（台北辦公室＋苗栗國華廠）">太康精密股份有限公司（台北辦公室＋苗栗國華廠）</option>
+                <option value="集士國際開發股份有限公司（台北總公司）">集士國際開發股份有限公司（台北總公司）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label><span class="req">*</span>报告名称</label>
+              <input id="f_reportName" type="text" value="信邦電子股份有限公司 2025年度溫室氣體盤查報告書" />
+            </div>
+            <div class="field">
+              <label>基准线</label>
+              <select id="f_timeType"><option value="0">基准年</option><option value="1">基准季度</option><option value="2">基准月度</option></select>
+            </div>
+            <div class="field col-span-2">
+              <label>报告语言</label>
+              <div class="radio-row">
+                <label class="radio-item"><input type="radio" name="languageType" value="1" /> 简体中文</label>
+                <label class="radio-item"><input type="radio" name="languageType" value="3" checked /> 繁體中文（台湾版默认）</label>
+                <label class="radio-item"><input type="radio" name="languageType" value="2" /> English</label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div><div class="card-title">报告版本</div><div class="card-sub">请至少选择一个报告版本；勾选台湾版后将自动切换报告语言为繁體中文并展示下方补充字段</div></div>
+          </div>
+          <div class="version-group">
+            <div class="version-group-title">GHG Protocol版</div>
+            <div class="check-row">
+              <label class="check-item"><input type="checkbox" name="ver" value="2" onchange="onVersionChange()" /> 完整报告</label>
+              <label class="check-item"><input type="checkbox" name="ver" value="3" onchange="onVersionChange()" /> 清册文件</label>
+              <label class="check-item"><input type="checkbox" name="ver" value="7" checked onchange="onVersionChange()" /> 台湾版完整报告 <span class="tag tag-blue">新</span></label>
+            </div>
+          </div>
+          <div class="version-group">
+            <div class="version-group-title">ISO 14064-1:2018版</div>
+            <div class="check-row">
+              <label class="check-item"><input type="checkbox" name="ver" value="5" onchange="onVersionChange()" /> 完整报告</label>
+              <label class="check-item"><input type="checkbox" name="ver" value="6" onchange="onVersionChange()" /> 清册文件</label>
+              <label class="check-item"><input type="checkbox" name="ver" value="8" checked onchange="onVersionChange()" /> 台湾版完整报告 <span class="tag tag-green">新</span></label>
+            </div>
+          </div>
+          <div class="version-group" style="margin-bottom:0">
+            <div class="version-group-title">台湾版（繁体中文）</div>
+            <div class="check-row">
+              <label class="check-item"><input type="checkbox" name="ver" value="9" checked onchange="onVersionChange()" /> 台湾版盘查清册（ISO + GHG） <span class="tag tag-purple">新</span></label>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">报告负责人</div></div>
+          <div class="grid-3">
+            <div class="field"><label>报告负责人姓名</label><input id="f_mainName" type="text" value="林志明" /></div>
+            <div class="field"><label>报告负责人电话</label><input id="f_mainPhone" type="text" value="(02)2698-3890" /></div>
+            <div class="field"><label>报告负责人邮箱</label><input id="f_mainEmail" type="text" value="esg@example.com.tw" /></div>
+          </div>
+        </div>
+        <!-- TW REPORT EXT PANEL -->
+        <div class="card" id="twExtCard">
+          <div class="card-head">
+            <div>
+              <div class="card-title">台湾版报告补充信息（TwReportExtPanel）</div>
+              <div class="card-sub">用于台湾版报告书（ISO 14064-1:2018 / GHG Protocol）导出；平台已有数据将自动带出，以下为可补充字段。</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <span id="tagGhg" class="tag tag-blue">GHG Protocol 台湾版</span>
+              <span id="tagIso" class="tag tag-green">ISO 14064-1:2018 台湾版</span>
+              <span id="tagInv" class="tag tag-purple">台湾版盘查清册</span>
+              <button class="btn btn-sm" onclick="openPreview()">预览台湾版模板字段</button>
+            </div>
+          </div>
+          <div class="collapse-item">
+            <div class="collapse-head" onclick="this.parentElement.classList.toggle('closed')">1. 工商登记与签核信息 <span>▾</span></div>
+            <div class="collapse-body grid-3">
+              <div class="field"><label>报告版本号</label><input id="ext_versionNo" type="text" value="Ver 1" /></div>
+              <div class="field"><label>代表人 / 负责人姓名</label><input id="ext_representativeName" type="text" value="王大明" /></div>
+              <div class="field iso-only"><label>公司英文全称</label><input id="ext_companyEnName" type="text" value="SINBON ELECTRONICS CO., LTD." /></div>
+              <div class="field iso-only"><label>统一编号</label><input id="ext_taxId" type="text" value="23456789" /></div>
+              <div class="field iso-only"><label>资本总额（元）</label><input id="ext_capitalAmount" type="text" value="2,400,000,000" /></div>
+              <div class="field iso-only"><label>核准设立日期</label><input id="ext_establishedDate" type="text" value="078年09月26日" /></div>
+              <div class="field ghg-only"><label>核准人</label><input id="ext_approver" type="text" value="王大明" /></div>
+              <div class="field ghg-only"><label>审查人</label><input id="ext_reviewer" type="text" value="陳淑芬" /></div>
+              <div class="field ghg-only"><label>负责单位</label><input id="ext_responsibleDept" type="text" value="永續發展與環安衛處" /></div>
+              <div class="field ghg-only"><label>单位主管</label><input id="ext_deptManager" type="text" value="陳淑芬" /></div>
+            </div>
+          </div>
+          <div class="collapse-item">
+            <div class="collapse-head" onclick="this.parentElement.classList.toggle('closed')">2. 门槛参数与电力系数 <span>▾</span></div>
+            <div class="collapse-body grid-3">
+              <div class="field"><label>显著性门槛（%）</label><input id="ext_significanceThreshold" type="number" step="0.5" value="3" /></div>
+              <div class="field"><label>实质性门槛（%）</label><input id="ext_materialityThreshold" type="number" step="0.5" value="5" /></div>
+              <div class="field iso-only"><label>重大间接排放门槛分（5维相加）</label><input id="ext_indirectScoreThreshold" type="number" value="13" /></div>
+              <div class="field"><label>电力排碳系数公告年度</label><input id="ext_powerFactorYear" type="text" value="2024" /></div>
+              <div class="field"><label>电力排碳系数（kg CO2e/kWh）</label><input id="ext_powerFactorValue" type="text" value="0.474" /></div>
+              <div class="field iso-only"><label>生质燃料燃烧 CO2 排放当量（公吨/年）</label><input id="ext_biomassCO2" type="text" value="0.0000" /></div>
+            </div>
+          </div>
+          <div class="collapse-item closed">
+            <div class="collapse-head" onclick="this.parentElement.classList.toggle('closed')">3. 查证与管理程序信息 <span>▾</span></div>
+            <div class="collapse-body grid-3">
+              <div class="field ghg-only"><label>内部查证日期</label><input id="ext_internalVerifyDate" type="text" value="2026年02月15日" /></div>
+              <div class="field ghg-only"><label>查证组长</label><input id="ext_verifyLeader" type="text" value="林志明" /></div>
+              <div class="field ghg-only"><label>查证人员</label><input id="ext_verifyMembers" type="text" value="各部門盤查小組成員" /></div>
+              <div class="field ghg-only"><label>查证保证等级</label><select id="ext_assuranceLevel"><option value="有限保證等級">有限保證等級</option><option value="合理保證等級">合理保證等級</option></select></div>
+              <div class="field iso-only"><label>温室气体盘查管理程序编号</label><input id="ext_ghgProcedureNo" type="text" value="E-QP-02" /></div>
+              <div class="field iso-only"><label>温室气体内部稽核程序编号</label><input id="ext_auditProcedureNo" type="text" value="E-QP-03" /></div>
+              <div class="field iso-only"><label>外部第三方查验机构</label><input id="ext_externalVerifier" type="text" value="台灣檢驗科技股份有限公司（SGS）" /></div>
+              <div class="field iso-only"><label>类别一及类别二保证等级</label><select id="ext_cat12AssuranceLevel"><option value="合理保證等級">合理保證等級</option><option value="有限保證等級">有限保證等級</option></select></div>
+              <div class="field iso-only"><label>类别三至类别六保证等级</label><select id="ext_cat36AssuranceLevel"><option value="有限保證等級">有限保證等級</option><option value="合理保證等級">合理保證等級</option></select></div>
+              <div class="field iso-only col-span-3"><label>查证时程规划</label><textarea id="ext_verifySchedule" rows="3">2025/12 蒐集 1~11 月資料並進行內部稽核
+2026/01 彙整全年度盤查清冊與報告書
+2026/02 執行外部第三方查證作業</textarea></div>
+            </div>
+          </div>
+          <div class="collapse-item closed">
+            <div class="collapse-head" onclick="this.parentElement.classList.toggle('closed')">4. 减量措施与补充说明 <span>▾</span></div>
+            <div class="collapse-body grid-2">
+              <div class="field col-span-2"><label>控管与减量措施规划</label><textarea id="ext_controlMeasures" rows="4">1. 人員出差優先搭乘大眾交通工具（高鐵與捷運）。
+2. 推動辦公區域室溫控管於 26°C，全面汰換為 LED 節能燈具。
+3. 定期保養空調與冰水主機設備，降低冷媒逸散風險。
+4. 逐年提高再生能源使用比例（太陽能屋頂與綠電採購）。</textarea></div>
+              <div class="field col-span-2"><label>基准年补充说明</label><textarea id="ext_baseYearDesc" rows="2">本年度為完整覆蓋各營運據點之盤查年度，設定為基準年。</textarea></div>
+              <div class="field ghg-only col-span-2"><label>范畴三系数与计算补充说明</label><textarea id="ext_scope3CalcNote" rows="2">範疇三各類別優先引用台灣環境部產品碳足跡資訊網最新公告係數，並保留 10 位小數精度。</textarea></div>
+              <div class="field ghg-only col-span-2"><label>不确定性评估总结说明</label><textarea id="ext_uncertaintySummary" rows="2">本廠多數排放源不確定性模式落於模式 A、B，未來將持續提升供應商一級數據比例。</textarea></div>
+              <div class="field iso-only col-span-2"><label>外购电力分摊与资料搜集说明</label><textarea id="ext_powerAllocationNote" rows="2">依據台電電費單實測度數彙整；共用區域電費按租賃坪數比例分攤。</textarea></div>
+              <div class="field iso-only"><label>化粪池设施备注说明</label><textarea id="ext_septicTankNote" rows="2">台北辦公區域接入市政下水道，僅苗栗廠區納入化糞池 CH4 逸散計算。</textarea></div>
+              <div class="field iso-only"><label>采购原物料涵盖范围备注</label><textarea id="ext_purchasedGoodsNote" rows="2">涵蓋主要電子零組件、包材及能源上游排放，係數取自環境部產品碳足跡資訊網。</textarea></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- VIEW 2: REPORT LIST -->
+      <section id="view-list" class="view">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">核算报告列表</div>
+            <button class="btn btn-primary btn-sm" onclick="switchView('add')">+ 新增报告</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>序号</th><th>报告名称</th><th>报告版本</th><th>核算年份</th><th>报告语言</th><th>总排放量 (tCO2e)</th><th>生成状态</th><th>操作</th></tr>
+              </thead>
+              <tbody id="reportTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      <!-- VIEW 3: TEMPLATES -->
+      <section id="view-templates" class="view">
+        <div class="card">
+          <div class="card-head">
+            <div><div class="card-title">台湾版 Word 模板下载与实时试导</div><div class="card-sub">对齐碳云后端 poi-tl 占位符规范（{{var}} / {{list}} + [field]），零批注、零客户残留</div></div>
+          </div>
+          <div class="grid-2">
+            <div class="card" style="margin-bottom:0">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>台湾版 GHG Protocol 报告书模板</b><span class="tag tag-blue">8章 / 20表</span></div>
+              <p style="color:var(--muted);font-size:12px;margin:0 0 12px">参照集士国际 GHG 标注版，含封面三栏签核、表1~表6（含范畴二 Location/Market-based 与范畴三 C1~C15）、表7~表10、5.2 靶心图与质化模式表。</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <a class="btn btn-sm" href="./templates/%E5%8F%B0%E7%81%A3%E7%89%88_%E6%BA%AB%E5%AE%A4%E6%B0%A3%E9%AB%94%E7%9B%A4%E6%9F%A5%E5%A0%B1%E5%91%8A%E6%9B%B8%E6%A8%A1%E7%89%88_GHG_Protocol.docx" download>下载空白模板 (.docx)</a>
+                <button class="btn btn-primary btn-sm" onclick="exportRenderedDocx('ghg')">按当前表单渲染并导出 (.docx)</button>
+              </div>
+            </div>
+            <div class="card" style="margin-bottom:0">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>台湾版 ISO 14064-1:2018 报告书模板</b><span class="tag tag-green">10章 / 21表</span></div>
+              <p style="color:var(--muted);font-size:12px;margin:0 0 12px">参照太康 ISO 标注版，表4（5维重大间接评分）、表6（类别1~4鉴别）、表7（类别1子类×7气体）、表10/11（全公司与各厂区）、表17（10位小数系数）、表20~25（定量+定性不确定性）均为可编辑动态表。</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <a class="btn btn-sm" href="./templates/%E5%8F%B0%E7%81%A3%E7%89%88_%E6%BA%AB%E5%AE%A4%E6%B0%A3%E9%AB%94%E7%9B%A4%E6%9F%A5%E5%A0%B1%E5%91%8A%E6%9B%B8%E6%A8%A1%E7%89%88_ISO14064.docx" download>下载空白模板 (.docx)</a>
+                <button class="btn btn-primary btn-sm" onclick="exportRenderedDocx('iso')">按当前表单渲染并导出 (.docx)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">前后端接口与字段对接清单</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>模块</th><th>接口 / 枚举</th><th>说明</th></tr></thead>
+              <tbody>
+                <tr><td>报告语言</td><td><code>languageType = 3</code></td><td>新增繁體中文枚举（保留 1 简体中文、2 English）</td></tr>
+                <tr><td>报告版本</td><td><code>versionTypeList: [7, 8, 9]</code></td><td>7 = 台湾版完整报告 GHG，8 = 台湾版完整报告 ISO，9 = 台湾版盘查清册（ISO+GHG）</td></tr>
+                <tr><td>扩展参数</td><td><code>POST /enterprise/calculate/report</code></td><td>提交 <code>twReportExt</code> JSON 对象，与模板 <code>{{twExt.*}}</code> 100% 对齐</td></tr>
+                <tr><td>导出接口</td><td><code>GET /enterprise/calculate/report/word/tw/ghg</code><br/><code>GET /enterprise/calculate/report/word/tw/iso</code><br/><code>GET /enterprise/calculate/report/inventory/tw</code></td><td>独立路由，不影响现有 1~6 报告导出逻辑</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+    <div class="footer-bar" id="footerBar">
+      <button class="btn btn-primary" onclick="handleSaveReport()">保存并生成报告记录</button>
+      <button class="btn" onclick="openPreview()">预览字段映射</button>
+      <button class="btn" onclick="switchView('list')">查看报告列表</button>
+    </div>
+  </div>
+</div>
+<!-- PREVIEW MODAL -->
+<div class="modal-mask" id="previewModal">
+  <div class="modal">
+    <div class="modal-head"><span>台湾版报告导出字段预览</span><button class="btn btn-sm" onclick="closePreview()">关闭</button></div>
+    <div class="modal-body" id="previewBody"></div>
+    <div class="modal-foot">
+      <button class="btn" onclick="exportRenderedDocx('ghg')">试导出 GHG 报告 (.docx)</button>
+      <button class="btn btn-primary" onclick="exportRenderedDocx('iso')">试导出 ISO 报告 (.docx)</button>
+    </div>
+  </div>
+</div>
+<script>
+  const VERSION_LABELS = {
+    2: '完整报告GHG版',
+    3: '清册文件GHG版',
+    5: '完整报告ISO版',
+    6: '清册文件ISO版',
+    7: '台湾版完整报告（GHG Protocol）',
+    8: '台湾版完整报告（ISO 14064-1:2018）',
+    9: '台湾版盘查清册（ISO + GHG）',
+  };
+  const LANG_LABELS = { '1': '简体中文', '2': 'English', '3': '繁體中文' };
+  const REPORT_LIST = [
+    { id: 101, name: '信邦電子股份有限公司 2025年度溫室氣體盤查報告書', ver: 8, year: '2025', lang: '3', total: '534.8750', kind: 'iso' },
+    { id: 102, name: '信邦電子股份有限公司 2025年度溫室氣體盤查報告書', ver: 7, year: '2025', lang: '3', total: '372.4940', kind: 'ghg' },
+    { id: 103, name: '信邦電子股份有限公司 2025年度溫室氣體盤查清冊', ver: 9, year: '2025', lang: '3', total: '534.8750', kind: 'inv' },
+    { id: 104, name: '碳云标准演示企业 2025年度温室气体排放报告', ver: 2, year: '2025', lang: '1', total: '1284.3200', kind: 'std' },
+  ];
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(window.__t);
+    window.__t = setTimeout(() => { el.style.display = 'none'; }, 2800);
+  }
+
+  function switchView(name) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + name).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.nav === name));
+    const titles = { add: '新增报告', list: '报告列表', templates: '台湾版模板中心' };
+    document.getElementById('crumbTitle').textContent = titles[name] || name;
+    document.getElementById('footerBar').style.display = name === 'add' ? 'flex' : 'none';
+    if (name === 'list') renderReportList();
+  }
+
+  function getSelectedVersions() {
+    return [...document.querySelectorAll('input[name="ver"]:checked')].map(el => Number(el.value));
+  }
+
+  function onVersionChange() {
+    const vers = getSelectedVersions();
+    const hasTw = vers.some(v => [7, 8, 9].includes(v));
+    const hasGhg = vers.includes(7);
+    const hasIso = vers.includes(8);
+    const hasInv = vers.includes(9);
+    document.getElementById('twExtCard').style.display = hasTw ? 'block' : 'none';
+    document.getElementById('tagGhg').style.display = hasGhg ? 'inline-flex' : 'none';
+    document.getElementById('tagIso').style.display = hasIso ? 'inline-flex' : 'none';
+    document.getElementById('tagInv').style.display = hasInv ? 'inline-flex' : 'none';
+    document.querySelectorAll('.ghg-only').forEach(el => { el.style.display = hasGhg ? '' : 'none'; });
+    document.querySelectorAll('.iso-only').forEach(el => { el.style.display = hasIso ? '' : 'none'; });
+    if (hasTw) {
+      const zhTwRadio = document.querySelector('input[name="languageType"][value="3"]');
+      if (zhTwRadio && !zhTwRadio.checked) {
+        zhTwRadio.checked = true;
+        showToast('已选择台湾版报告或清册，报告语言已自动切换为繁體中文');
+      }
+    }
+  }
+
+  function syncAutoReportName() {
+    const org = document.getElementById('f_org').value.split('（')[0];
+    const year = document.getElementById('f_year').value;
+    document.getElementById('f_reportName').value = org + ' ' + year + '年度溫室氣體盤查報告書';
+  }
+
+  function collectFormData() {
+    const val = id => (document.getElementById(id)?.value || '').trim();
+    const lang = document.querySelector('input[name="languageType"]:checked')?.value || '3';
+    const year = val('f_year') || '2025';
+    const companyName = val('f_org').split('（')[0];
+    return {
+      year,
+      companyName,
+      orgFull: val('f_org'),
+      reportName: val('f_reportName'),
+      languageType: lang,
+      versionTypeList: getSelectedVersions(),
+      mainName: val('f_mainName'),
+      mainPhone: val('f_mainPhone'),
+      mainEmail: val('f_mainEmail'),
+      twExt: {
+        versionNo: val('ext_versionNo') || 'Ver 1',
+        representativeName: val('ext_representativeName'),
+        companyEnName: val('ext_companyEnName'),
+        taxId: val('ext_taxId'),
+        capitalAmount: val('ext_capitalAmount'),
+        establishedDate: val('ext_establishedDate'),
+        approver: val('ext_approver'),
+        reviewer: val('ext_reviewer'),
+        responsibleDept: val('ext_responsibleDept'),
+        deptManager: val('ext_deptManager'),
+        significanceThreshold: val('ext_significanceThreshold') || '3',
+        materialityThreshold: val('ext_materialityThreshold') || '5',
+        indirectScoreThreshold: val('ext_indirectScoreThreshold') || '13',
+        powerFactorYear: val('ext_powerFactorYear') || '2024',
+        powerFactorValue: val('ext_powerFactorValue') || '0.474',
+        biomassCO2: val('ext_biomassCO2') || '0.0000',
+        internalVerifyDate: val('ext_internalVerifyDate'),
+        verifyLeader: val('ext_verifyLeader'),
+        verifyMembers: val('ext_verifyMembers'),
+        assuranceLevel: val('ext_assuranceLevel'),
+        ghgProcedureNo: val('ext_ghgProcedureNo') || 'E-QP-02',
+        auditProcedureNo: val('ext_auditProcedureNo') || 'E-QP-03',
+        externalVerifier: val('ext_externalVerifier'),
+        cat12AssuranceLevel: val('ext_cat12AssuranceLevel'),
+        cat36AssuranceLevel: val('ext_cat36AssuranceLevel'),
+        verifySchedule: val('ext_verifySchedule'),
+        controlMeasures: val('ext_controlMeasures'),
+        baseYearDesc: val('ext_baseYearDesc'),
+        scope3CalcNote: val('ext_scope3CalcNote'),
+        uncertaintySummary: val('ext_uncertaintySummary'),
+        powerAllocationNote: val('ext_powerAllocationNote'),
+        septicTankNote: val('ext_septicTankNote'),
+        purchasedGoodsNote: val('ext_purchasedGoodsNote'),
+      }
+    };
+  }
+
+  function fillDemoData() {
+    document.getElementById('f_year').value = '2025';
+    document.getElementById('f_org').value = '信邦電子股份有限公司（台北總部＋苗栗廠區）';
+    syncAutoReportName();
+    showToast('已填入台湾企业完整演示参数，可直接预览或导出 DOCX');
+  }
+
+  function openPreview() {
+    const d = collectFormData();
+    const esc = s => String(s || '-').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+    document.getElementById('previewBody').innerHTML = `
+      <div style='font-weight:600;margin-bottom:8px'>平台自动带出数据</div>
+      <table class='desc-table'>
+        <tr><th>报告名称</th><td>${esc(d.reportName)}</td><th>核算组织</th><td>${esc(d.orgFull)}</td></tr>
+        <tr><th>核算年份</th><td>${esc(d.year)} 年度</td><th>报告语言</th><td>${esc(LANG_LABELS[d.languageType])}</td></tr>
+        <tr><th>报告负责人</th><td>${esc(d.mainName)}</td><th>联系电话</th><td>${esc(d.mainPhone)}</td></tr>
+      </table>
+      <div style='font-weight:600;margin-bottom:8px'>台湾版扩展参数（twReportExt）</div>
+      <table class='desc-table'>
+        <tr><th>报告版本号</th><td>${esc(d.twExt.versionNo)}</td><th>代表人</th><td>${esc(d.twExt.representativeName)}</td></tr>
+        <tr><th>统一编号</th><td>${esc(d.twExt.taxId)}</td><th>资本总额</th><td>${esc(d.twExt.capitalAmount)}</td></tr>
+        <tr><th>核准人 / 审查人</th><td>${esc(d.twExt.approver)} / ${esc(d.twExt.reviewer)}</td><th>外部查验机构</th><td>${esc(d.twExt.externalVerifier)}</td></tr>
+        <tr><th>显著性 / 实质性门槛</th><td>${esc(d.twExt.significanceThreshold)}% / ${esc(d.twExt.materialityThreshold)}%</td><th>电力排碳系数</th><td>${esc(d.twExt.powerFactorValue)} (${esc(d.twExt.powerFactorYear)})</td></tr>
+        <tr><th>控管与减量措施</th><td colspan='3' style='white-space:pre-line'>${esc(d.twExt.controlMeasures)}</td></tr>
+      </table>
+      <div style='font-size:12px;color:#6b7280'>提示：点击右下角按钮将直接加载真实 .docx 模板并替换所有 {{...}} 占位符后下载到本地。</div>
+    `;
+    document.getElementById('previewModal').classList.add('open');
+  }
+
+  function closePreview() {
+    document.getElementById('previewModal').classList.remove('open');
+  }
+
+  function handleSaveReport() {
+    const d = collectFormData();
+    if (!d.versionTypeList.length) { showToast('请至少选择一个报告版本'); return; }
+    d.versionTypeList.forEach(ver => {
+      const kind = ver === 7 ? 'ghg' : ver === 8 ? 'iso' : ver === 9 ? 'inv' : 'std';
+      REPORT_LIST.unshift({
+        id: Date.now() + Math.floor(Math.random() * 100),
+        name: d.reportName,
+        ver,
+        year: d.year,
+        lang: d.languageType,
+        total: kind === 'ghg' ? '372.4940' : '534.8750',
+        kind,
+      });
+    });
+    showToast('已生成 ' + d.versionTypeList.length + ' 条报告记录，可在列表直接导出 DOCX');
+    switchView('list');
+  }
+
+  function renderReportList() {
+    const tbody = document.getElementById('reportTableBody');
+    tbody.innerHTML = REPORT_LIST.map((r, idx) => {
+      const exportBtn = r.kind === 'ghg'
+        ? `<button class='btn-link' onclick="exportRenderedDocx('ghg')">导出台湾版 GHG (.docx)</button>`
+        : r.kind === 'iso'
+        ? `<button class='btn-link' onclick="exportRenderedDocx('iso')">导出台湾版 ISO (.docx)</button>`
+        : r.kind === 'inv'
+        ? `<button class='btn-link' onclick="showToast('台湾版清册支持按 ISO+GHG 双表导出 Excel（后端对接中）')">导出清册 (.xlsx)</button>`
+        : `<button class='btn-link' onclick="showToast('标准版报告沿用既有后端导出接口')">下载</button>`;
+      return `<tr>
+        <td>${idx + 1}</td>
+        <td>${r.name}</td>
+        <td><span class='tag ${r.ver===7?'tag-blue':r.ver===8?'tag-green':r.ver===9?'tag-purple':'tag-teal'}'>${VERSION_LABELS[r.ver] || r.ver}</span></td>
+        <td>${r.year}</td>
+        <td>${LANG_LABELS[r.lang] || '-'}</td>
+        <td>${r.total}</td>
+        <td><span class='status-ok'>生成成功</span></td>
+        <td>${exportBtn}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function xmlEsc(str) {
+    return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  async function exportRenderedDocx(kind) {
+    const d = collectFormData();
+    const tplUrl = kind === 'ghg'
+      ? './templates/' + encodeURIComponent('台灣版_溫室氣體盤查報告書模版_GHG_Protocol.docx')
+      : './templates/' + encodeURIComponent('台灣版_溫室氣體盤查報告書模版_ISO14064.docx');
+    showToast('正在加载模板并渲染 ' + kind.toUpperCase() + ' 台湾版报告...');
+    try {
+      const resp = await fetch(tplUrl);
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const buf = await resp.arrayBuffer();
+      const zip = await JSZip.loadAsync(buf);
+      const today = new Date().toISOString().slice(0, 10);
+      const replacements = {
+        '{{companyName}}': d.companyName,
+        '{{year}}': d.year,
+        '{{report.calculatePeriod}}': d.year + ' 年度',
+        '{{startDate}}': d.year + ' 年 1 月 1 日',
+        '{{endDate}}': d.year + ' 年 12 月 31 日',
+        '{{reportDate}}': today,
+        '{{orgAddress}}': '新北市汐止區新台五路一段 79 號 5 樓',
+        '{{borderMethod}}': '營運控制權法',
+        '{{borderDesc}}': '納入本公司具營運控制權之各據點與設施。',
+        '{{companyIntro}}': d.companyName + '致力於推動綠色製造與永續經營，依循國際標準建立完整溫室氣體盤查制度。',
+        '{{report.mainName}}': d.mainName,
+        '{{report.mainPhone}}': d.mainPhone,
+        '{{report.absolution}}': '本年度盤查範圍涵蓋所有具營運控制權之主要排放源，無重大豁免項目。',
+        '{{report.biomassDesc}}': '本年度無使用生質燃料。',
+        '{{report.quantizationChangeDesc}}': '本年度量化方法與排放係數均依台灣環境部最新公告辦理，無重大變更。',
+        '{{reportReferenceEmissions.reportStandardPeriod}}': d.year + ' 年',
+        '{{reportReferenceEmissions.reportStandardEmission}}': kind === 'ghg' ? '372.4940' : '534.8750',
+        '{{tableThreeThree.total}}': '372.4940', '{{tableThreeThree.one}}': '219.4211', '{{tableThreeThree.two}}': '31.6138', '{{tableThreeThree.three}}': '121.4588',
+        '{{tableThreeThree.oneRatio}}': '58.91', '{{tableThreeThree.twoRatio}}': '8.49', '{{tableThreeThree.threeRatio}}': '32.61',
+        '{{isoSummary.total}}': '534.8750', '{{isoSummary.cat1}}': '19.7987', '{{isoSummary.cat2}}': '55.1866', '{{isoSummary.cat3}}': '71.8245', '{{isoSummary.cat4}}': '388.0651', '{{isoSummary.cat5}}': '0.0000',
+        '{{isoSummary.cat1Ratio}}': '3.70', '{{isoSummary.cat2Ratio}}': '10.32', '{{isoSummary.cat3Ratio}}': '13.43', '{{isoSummary.cat4Ratio}}': '72.55', '{{isoSummary.cat5Ratio}}': '0.00',
+        '{{isoCat1.fixed}}': '0.0543', '{{isoCat1.mobile}}': '15.2778', '{{isoCat1.process}}': '0.0000', '{{isoCat1.fugitive}}': '4.4666',
+        '{{isoCat1.fixedRatio}}': '0.01', '{{isoCat1.mobileRatio}}': '2.86', '{{isoCat1.processRatio}}': '0.00', '{{isoCat1.fugitiveRatio}}': '0.84',
+        '{{qualitativeUnc.grade}}': '第一級', '{{qualitativeUnc.avgScore}}': '4.11',
+        '{{qualitativeUnc.grade1Count}}': '42', '{{qualitativeUnc.grade2Count}}': '6', '{{qualitativeUnc.grade3Count}}': '0',
+        '{{quantUncSummary.assessedEmission}}': '63.3250', '{{quantUncSummary.cat12Total}}': '74.9853', '{{quantUncSummary.coverageRatio}}': '84.45',
+        '{{quantUncSummary.lower}}': '-6.17', '{{quantUncSummary.upper}}': '+6.22',
+        '{{@signatureImg}}': '', '{{@orgChartImg}}': '[組織架構圖由控制計劃自動帶入]', '{{@sitePieChartImg}}': '[各據點排放占比圖由後端自動生成]',
+      };
+      Object.entries(d.twExt).forEach(([k, v]) => { replacements['{{twExt.' + k + '}}'] = v; });
+
+      for (const fname of Object.keys(zip.files)) {
+        if (fname.startsWith('word/') && fname.endsWith('.xml')) {
+          let xml = await zip.file(fname).async('string');
+          for (const [k, v] of Object.entries(replacements)) {
+            if (xml.includes(k)) xml = xml.split(k).join(xmlEsc(v));
+          }
+          zip.file(fname, xml);
+        }
+      }
+      const blob = await zip.generateAsync({ type: 'blob' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${d.companyName}_${d.year}年度_台灣版溫室氣體盤查報告書_${kind.toUpperCase()}.docx`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('导出成功：' + a.download);
+    } catch (err) {
+      showToast('导出失败：' + err.message);
+    }
+  }
+
+  onVersionChange();
+  renderReportList();
+</script>
+</body>
+</html>
