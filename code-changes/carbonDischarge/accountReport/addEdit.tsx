@@ -935,12 +935,12 @@ const AddEditReport = () => {
                       label: I18N.components.simplifiedChinese,
                     },
                     {
-                      value: REPORT_LANGUAGE_TYPE.zhTW,
-                      label: I18N.components.traditionalChinese,
-                    },
-                    {
                       value: REPORT_LANGUAGE_TYPE.enUS,
                       label: I18N.enterpriseCarbonAccount2.english,
+                    },
+                    {
+                      value: REPORT_LANGUAGE_TYPE.zhTW,
+                      label: I18N.components.traditionalChinese,
                     },
                   ],
                 },

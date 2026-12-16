@@ -33,7 +33,6 @@ import {
   apiInventoryReportWordIso,
   apiInventoryReportTwWordGhg,
   apiInventoryReportTwWordIso,
-  apiInventoryReportTwInventory,
   reGenerateReport,
   deleteReport,
 } from '../service';
@@ -139,22 +138,6 @@ const EnterpriseCarbonAccountingList: FC = () => {
           ],
         },
       },
-      {
-        label: I18N.enterpriseCarbonAccount2.twReportVersionGroup,
-        name: 'tw',
-        type: 'checkbox',
-        rules: false,
-        placeholder: I18N.carbonFootprint.pleaseEnter,
-        col: 24,
-        props: {
-          options: [
-            {
-              value: 9,
-              label: I18N.enterpriseCarbonAccount2.twInventoryFile,
-            },
-          ],
-        },
-      },
     ];
     const modelFormProps: FormProps = {
       ...formPropsInit(),
@@ -177,7 +160,7 @@ const EnterpriseCarbonAccountingList: FC = () => {
           onOk={() => {
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
             const data = generateForm.getFieldsValue(true);
-            const { ghg = [], iso = [], tw = [], reportId } = data;
+            const { ghg = [], iso = [], reportId } = data;
 
             setGenModalBtnLoading(true);
             if (ghg.includes(3)) {
@@ -266,18 +249,6 @@ const EnterpriseCarbonAccountingList: FC = () => {
             }
             if (iso.includes(8)) {
               apiInventoryReportTwWordIso({ reportId })
-                .then((res: any) => {
-                  if (res.data.code === 200) {
-                    setDowloadModel(true);
-                    setGenerateReportVisible(false);
-                  }
-                })
-                .finally(() => {
-                  setGenModalBtnLoading(false);
-                });
-            }
-            if (tw.includes(9)) {
-              apiInventoryReportTwInventory({ reportId })
                 .then((res: any) => {
                   if (res.data.code === 200) {
                     setDowloadModel(true);

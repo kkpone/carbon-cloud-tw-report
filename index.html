@@ -160,8 +160,8 @@
               <label>报告语言</label>
               <div class="radio-row">
                 <label class="radio-item"><input type="radio" name="languageType" value="1" /> 简体中文</label>
-                <label class="radio-item"><input type="radio" name="languageType" value="3" checked /> 繁體中文（台湾版默认）</label>
                 <label class="radio-item"><input type="radio" name="languageType" value="2" /> English</label>
+                <label class="radio-item"><input type="radio" name="languageType" value="3" checked /> 繁體中文（台湾版默认）</label>
               </div>
             </div>
           </div>
@@ -178,18 +178,12 @@
               <label class="check-item"><input type="checkbox" name="ver" value="7" checked onchange="onVersionChange()" /> 台湾版完整报告 <span class="tag tag-blue">新</span></label>
             </div>
           </div>
-          <div class="version-group">
+          <div class="version-group" style="margin-bottom:0">
             <div class="version-group-title">ISO 14064-1:2018版</div>
             <div class="check-row">
               <label class="check-item"><input type="checkbox" name="ver" value="5" onchange="onVersionChange()" /> 完整报告</label>
               <label class="check-item"><input type="checkbox" name="ver" value="6" onchange="onVersionChange()" /> 清册文件</label>
               <label class="check-item"><input type="checkbox" name="ver" value="8" checked onchange="onVersionChange()" /> 台湾版完整报告 <span class="tag tag-green">新</span></label>
-            </div>
-          </div>
-          <div class="version-group" style="margin-bottom:0">
-            <div class="version-group-title">台湾版（繁体中文）</div>
-            <div class="check-row">
-              <label class="check-item"><input type="checkbox" name="ver" value="9" checked onchange="onVersionChange()" /> 台湾版盘查清册（ISO + GHG） <span class="tag tag-purple">新</span></label>
             </div>
           </div>
         </div>
@@ -211,7 +205,6 @@
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
               <span id="tagGhg" class="tag tag-blue">GHG Protocol 台湾版</span>
               <span id="tagIso" class="tag tag-green">ISO 14064-1:2018 台湾版</span>
-              <span id="tagInv" class="tag tag-purple">台湾版盘查清册</span>
               <button class="btn btn-sm" onclick="openPreview()">预览台湾版模板字段</button>
             </div>
           </div>
@@ -324,7 +317,7 @@
               <thead><tr><th>模块</th><th>接口 / 枚举</th><th>说明</th></tr></thead>
               <tbody>
                 <tr><td>报告语言</td><td><code>languageType = 3</code></td><td>新增繁體中文枚举（保留 1 简体中文、2 English）</td></tr>
-                <tr><td>报告版本</td><td><code>versionTypeList: [7, 8, 9]</code></td><td>7 = 台湾版完整报告 GHG，8 = 台湾版完整报告 ISO，9 = 台湾版盘查清册（ISO+GHG）</td></tr>
+                <tr><td>报告版本</td><td><code>versionTypeList: [7, 8]</code></td><td>7 = 台湾版完整报告 GHG（含清册），8 = 台湾版完整报告 ISO（含清册）</td></tr>
                 <tr><td>扩展参数</td><td><code>POST /enterprise/calculate/report</code></td><td>提交 <code>twReportExt</code> JSON 对象，与模板 <code>{{twExt.*}}</code> 100% 对齐</td></tr>
                 <tr><td>导出接口</td><td><code>GET /enterprise/calculate/report/word/tw/ghg</code><br/><code>GET /enterprise/calculate/report/word/tw/iso</code><br/><code>GET /enterprise/calculate/report/inventory/tw</code></td><td>独立路由，不影响现有 1~6 报告导出逻辑</td></tr>
               </tbody>
@@ -365,7 +358,6 @@
   const REPORT_LIST = [
     { id: 101, name: '信邦電子股份有限公司 2025年度溫室氣體盤查報告書', ver: 8, year: '2025', lang: '3', total: '534.8750', kind: 'iso' },
     { id: 102, name: '信邦電子股份有限公司 2025年度溫室氣體盤查報告書', ver: 7, year: '2025', lang: '3', total: '372.4940', kind: 'ghg' },
-    { id: 103, name: '信邦電子股份有限公司 2025年度溫室氣體盤查清冊', ver: 9, year: '2025', lang: '3', total: '534.8750', kind: 'inv' },
     { id: 104, name: '碳云标准演示企业 2025年度温室气体排放报告', ver: 2, year: '2025', lang: '1', total: '1284.3200', kind: 'std' },
   ];
 
@@ -393,21 +385,19 @@
 
   function onVersionChange() {
     const vers = getSelectedVersions();
-    const hasTw = vers.some(v => [7, 8, 9].includes(v));
+    const hasTw = vers.some(v => [7, 8].includes(v));
     const hasGhg = vers.includes(7);
     const hasIso = vers.includes(8);
-    const hasInv = vers.includes(9);
     document.getElementById('twExtCard').style.display = hasTw ? 'block' : 'none';
     document.getElementById('tagGhg').style.display = hasGhg ? 'inline-flex' : 'none';
     document.getElementById('tagIso').style.display = hasIso ? 'inline-flex' : 'none';
-    document.getElementById('tagInv').style.display = hasInv ? 'inline-flex' : 'none';
     document.querySelectorAll('.ghg-only').forEach(el => { el.style.display = hasGhg ? '' : 'none'; });
     document.querySelectorAll('.iso-only').forEach(el => { el.style.display = hasIso ? '' : 'none'; });
     if (hasTw) {
       const zhTwRadio = document.querySelector('input[name="languageType"][value="3"]');
       if (zhTwRadio && !zhTwRadio.checked) {
         zhTwRadio.checked = true;
-        showToast('已选择台湾版报告或清册，报告语言已自动切换为繁體中文');
+        showToast('已选择台湾版报告，报告语言已自动切换为繁體中文');
       }
     }
   }

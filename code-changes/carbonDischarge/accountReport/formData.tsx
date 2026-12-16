@@ -4,7 +4,7 @@ import { Checkbox } from 'antd';
 import styles from './index.module.less';
 import { REPORT_VERSION_TYPE } from './twReportConfig';
 
-// 1:报告摘要GHG版 / 2: 完整报告GHG版 / 3:清册文件GHG版本 / 4: 报告摘要ISO版 / 5: 完整报告ISO版 / 6: 清册文件ISO版本 / 7: 台湾版完整报告GHG / 8: 台湾版完整报告ISO / 9: 台湾版盘查清册
+// 1:报告摘要GHG版 / 2: 完整报告GHG版 / 3:清册文件GHG版本 / 4: 报告摘要ISO版 / 5: 完整报告ISO版 / 6: 清册文件ISO版本 / 7: 台湾版完整报告GHG（含清册） / 8: 台湾版完整报告ISO（含清册）
 const GHGoptionsMap = [
   // {
   //   value: 1,
@@ -36,13 +36,6 @@ const ISOoptionsMap = [
   {
     value: REPORT_VERSION_TYPE.twIsoComplete,
     label: I18N.enterpriseCarbonAccount2.twCompleteReportShort,
-  },
-];
-
-const TWInventoryOptionsMap = [
-  {
-    value: REPORT_VERSION_TYPE.twInventory,
-    label: I18N.enterpriseCarbonAccount2.twInventoryFile,
   },
 ];
 
@@ -273,14 +266,6 @@ export const getFormList = (
               {I18N.enterpriseCarbonAccount2.isoVersion2}
             </div>
             {ISOoptionsMap.map(item => (
-              <Checkbox key={item.value} value={item.value}>
-                {item.label}
-              </Checkbox>
-            ))}
-            <div className={styles.versionTitle}>
-              {I18N.enterpriseCarbonAccount2.twReportVersionGroup}
-            </div>
-            {TWInventoryOptionsMap.map(item => (
               <Checkbox key={item.value} value={item.value}>
                 {item.label}
               </Checkbox>

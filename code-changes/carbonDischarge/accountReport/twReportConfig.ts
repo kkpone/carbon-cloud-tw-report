@@ -13,13 +13,11 @@ export const REPORT_VERSION_TYPE = {
   isoInventory: 6,
   twGhgComplete: 7,
   twIsoComplete: 8,
-  twInventory: 9,
 } as const;
 
 export const TW_REPORT_VERSION_TYPES: number[] = [
   REPORT_VERSION_TYPE.twGhgComplete,
   REPORT_VERSION_TYPE.twIsoComplete,
-  REPORT_VERSION_TYPE.twInventory,
 ];
 
 export interface TwReportExt {

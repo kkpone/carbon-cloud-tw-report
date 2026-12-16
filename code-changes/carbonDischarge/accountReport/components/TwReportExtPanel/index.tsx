@@ -23,7 +23,6 @@ import styles from './index.module.less';
 import {
   hasTwGhgVersion,
   hasTwIsoVersion,
-  REPORT_VERSION_TYPE,
   TwReportExt,
 } from '../../twReportConfig';
 
@@ -61,9 +60,6 @@ export const TwReportExtPanel: FC<TwReportExtPanelProps> = ({
 
   const showGhg = hasTwGhgVersion(versionTypeList);
   const showIso = hasTwIsoVersion(versionTypeList);
-  const showInventory = versionTypeList.includes(
-    REPORT_VERSION_TYPE.twInventory,
-  );
 
   const signatureImgUrl = Form.useWatch(
     ['twReportExt', 'signatureImg'],
@@ -649,11 +645,6 @@ export const TwReportExtPanel: FC<TwReportExtPanelProps> = ({
           {showIso && (
             <Tag color='green'>
               {I18N.enterpriseCarbonAccount2.twTemplateIsoTag}
-            </Tag>
-          )}
-          {showInventory && (
-            <Tag color='purple'>
-              {I18N.enterpriseCarbonAccount2.twTemplateInventoryTag}
             </Tag>
           )}
           <Button
