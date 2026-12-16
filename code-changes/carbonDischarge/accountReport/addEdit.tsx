@@ -25,13 +25,9 @@ import { getFormList } from './formData';
 import styles from './index.module.less';
 import SelectScene from './selectScene';
 import { getReportPeriodList } from './service';
-import { TwReportExtPanel } from './components/TwReportExtPanel';
 import {
-  DEFAULT_TW_REPORT_EXT,
   hasTwReportVersion,
-  parseTwReportExt,
   REPORT_LANGUAGE_TYPE,
-  TwReportExt,
 } from './twReportConfig';
 import { Org } from '../../AccountingList/type';
 import { ACCOUNT_WAY } from '../../AccountingSetting/constant';
@@ -267,13 +263,11 @@ const AddEditReport = () => {
     initialValues: {
       versionTypeList: [1, 4],
       languageType: REPORT_LANGUAGE_TYPE.zhCN,
-      twReportExt: { ...DEFAULT_TW_REPORT_EXT },
     },
   };
   const watchedVersionTypeList = Form.useWatch('versionTypeList', form) as
     | number[]
     | undefined;
-  const watchedOrgIdPath = Form.useWatch('orgId', form) as number[] | undefined;
   const isTwSelected = hasTwReportVersion(watchedVersionTypeList);
   const prevIsTwSelectedRef = useRef(false);
   const [
@@ -335,9 +329,6 @@ const AddEditReport = () => {
         calculatePeriod:
           accountWay === ACCOUNT_WAY.CALENDAR_YEAR ? moment(cYear) : cYear,
         orgId: undefined,
-        twReportExt: parseTwReportExt(
-          data.twReportExt as TwReportExt | string | undefined,
-        ),
       });
       setoutLessEmissionList([...res.data.data.lessenEmissionIdListInfo]);
       setIsReportDataInitialized(true);
@@ -532,21 +523,7 @@ const AddEditReport = () => {
             item => item.lessenEmissionId,
           ),
           reportId: id,
-          ...(hasTwReportVersion(formData.versionTypeList)
-            ? {
-                twReportExt: {
-                  ...DEFAULT_TW_REPORT_EXT,
-                  ...(formData.twReportExt || {}),
-                  reductionMeasures:
-                    formData.twReportExt?.reductionMeasures ||
-                    formData.twReportExt?.controlMeasures,
-                },
-              }
-            : {}),
         };
-        if (!hasTwReportVersion(formData.versionTypeList)) {
-          delete data.twReportExt;
-        }
         const selectedPeriod =
           reportPeriodConfig?.type === 'year'
             ? undefined
@@ -727,23 +704,9 @@ const AddEditReport = () => {
         form.setFieldValue('languageType', REPORT_LANGUAGE_TYPE.zhTW);
         Toast('info', I18N.enterpriseCarbonAccount2.twAutoLanguageTip);
       }
-      const currExt = form.getFieldValue('twReportExt') as
-        | TwReportExt
-        | undefined;
-      if (!currExt) {
-        form.setFieldValue('twReportExt', { ...DEFAULT_TW_REPORT_EXT });
-      }
     }
     prevIsTwSelectedRef.current = isTwSelected;
   }, [form, isTwSelected, pageType]);
-
-  const selectedOrgName = (() => {
-    const lastId = watchedOrgIdPath?.[watchedOrgIdPath.length - 1];
-    if (isNil(lastId)) {
-      return undefined;
-    }
-    return findOrg(lastId, orgTree).org?.name;
-  })();
 
   const showReportPeriodField = reportPeriodType !== 'year';
   const basicFormItemCol = showReportPeriodField ? 6 : 8;
@@ -972,19 +935,6 @@ const AddEditReport = () => {
             paddRight={30}
           />
         </div>
-        {isTwSelected && (
-          <div className='form-box'>
-            <Form form={form} layout='vertical'>
-              <TwReportExtPanel
-                form={form}
-                disabled={pageType === 'detail'}
-                versionTypeList={watchedVersionTypeList}
-                orgName={selectedOrgName}
-                calculatePeriodLabel={calculatePeriod}
-              />
-            </Form>
-          </div>
-        )}
         {/* <div className='form-box'>
           <span className='title'>
             {I18N.enterpriseCarbonAccount2.emissionReductionInformation}

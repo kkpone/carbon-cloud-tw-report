@@ -15,7 +15,7 @@ import { useHistory } from 'react-router-dom';
 
 import { recordReportDownload } from './service';
 
-// 1:报告摘要GHG版 / 2: 完整报告GHG版 / 3:清册文件GHG版本 / 4: 报告摘要ISO版 / 5: 完整报告ISO版 / 6: 清册文件ISO版本 / 7: 台湾版完整报告GHG / 8: 台湾版完整报告ISO / 9: 台湾版盘查清册
+// 1:报告摘要GHG版 / 2: 完整报告GHG版 / 3:清册文件GHG版本 / 4: 报告摘要ISO版 / 5: 完整报告ISO版 / 6: 清册文件ISO版本 / 7: 台湾版完整报告GHG / 8: 台湾版完整报告ISO
 const reportVersion = [
   null,
   I18N.enterpriseCarbonAccount2.reportSummaryG,
@@ -26,7 +26,6 @@ const reportVersion = [
   I18N.enterpriseCarbonAccount2.inventoryFileI,
   I18N.enterpriseCarbonAccount2.twCompleteReportG,
   I18N.enterpriseCarbonAccount2.twCompleteReportI,
-  I18N.enterpriseCarbonAccount2.twInventoryFile,
 ];
 
 // 0生成中 1成功 2失败

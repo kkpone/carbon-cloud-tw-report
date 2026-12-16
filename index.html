@@ -126,7 +126,7 @@
       <!-- VIEW 1: ADD / EDIT REPORT -->
       <section id="view-add" class="view active">
         <div class="banner">
-          <span>本原型同步自碳云企业碳核算报告模块，已接入台湾版 ISO 14064-1:2018 与 GHG Protocol 完整报告配置，并支持在浏览器中直接按表单内容实时渲染并下载 .docx 报告书。</span>
+          <span>本原型同步自碳云企业碳核算报告模块：页面不新增冗余补充表单，勾选台湾版报告自动切换繁體中文，模板内置台湾标准默认值与手动补充位，支持直接导出 .docx 报告书与 .xlsx 基础清册。</span>
           <span class="tag tag-teal">支持实时生成 DOCX</span>
         </div>
         <div class="card">
@@ -168,7 +168,7 @@
         </div>
         <div class="card">
           <div class="card-head">
-            <div><div class="card-title">报告版本</div><div class="card-sub">请至少选择一个报告版本；勾选台湾版后将自动切换报告语言为繁體中文并展示下方补充字段</div></div>
+            <div><div class="card-title">报告版本</div><div class="card-sub">请至少选择一个报告版本；勾选台湾版后将自动切换报告语言为繁體中文，非平台字段支持导出后手动补充</div></div>
           </div>
           <div class="version-group">
             <div class="version-group-title">GHG Protocol版</div>
@@ -193,78 +193,6 @@
             <div class="field"><label>报告负责人姓名</label><input id="f_mainName" type="text" value="林志明" /></div>
             <div class="field"><label>报告负责人电话</label><input id="f_mainPhone" type="text" value="(02)2698-3890" /></div>
             <div class="field"><label>报告负责人邮箱</label><input id="f_mainEmail" type="text" value="esg@example.com.tw" /></div>
-          </div>
-        </div>
-        <!-- TW REPORT EXT PANEL -->
-        <div class="card" id="twExtCard">
-          <div class="card-head">
-            <div>
-              <div class="card-title">台湾版报告补充信息（TwReportExtPanel）</div>
-              <div class="card-sub">用于台湾版报告书（ISO 14064-1:2018 / GHG Protocol）导出；平台已有数据将自动带出，以下为可补充字段。</div>
-            </div>
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-              <span id="tagGhg" class="tag tag-blue">GHG Protocol 台湾版</span>
-              <span id="tagIso" class="tag tag-green">ISO 14064-1:2018 台湾版</span>
-              <button class="btn btn-sm" onclick="openPreview()">预览台湾版模板字段</button>
-            </div>
-          </div>
-          <div class="collapse-item">
-            <div class="collapse-head" onclick="this.parentElement.classList.toggle('closed')">1. 工商登记与签核信息 <span>▾</span></div>
-            <div class="collapse-body grid-3">
-              <div class="field"><label>报告版本号</label><input id="ext_versionNo" type="text" value="Ver 1" /></div>
-              <div class="field"><label>代表人 / 负责人姓名</label><input id="ext_representativeName" type="text" value="王大明" /></div>
-              <div class="field iso-only"><label>公司英文全称</label><input id="ext_companyEnName" type="text" value="SINBON ELECTRONICS CO., LTD." /></div>
-              <div class="field iso-only"><label>统一编号</label><input id="ext_taxId" type="text" value="23456789" /></div>
-              <div class="field iso-only"><label>资本总额（元）</label><input id="ext_capitalAmount" type="text" value="2,400,000,000" /></div>
-              <div class="field iso-only"><label>核准设立日期</label><input id="ext_establishedDate" type="text" value="078年09月26日" /></div>
-              <div class="field ghg-only"><label>核准人</label><input id="ext_approver" type="text" value="王大明" /></div>
-              <div class="field ghg-only"><label>审查人</label><input id="ext_reviewer" type="text" value="陳淑芬" /></div>
-              <div class="field ghg-only"><label>负责单位</label><input id="ext_responsibleDept" type="text" value="永續發展與環安衛處" /></div>
-              <div class="field ghg-only"><label>单位主管</label><input id="ext_deptManager" type="text" value="陳淑芬" /></div>
-            </div>
-          </div>
-          <div class="collapse-item">
-            <div class="collapse-head" onclick="this.parentElement.classList.toggle('closed')">2. 门槛参数与电力系数 <span>▾</span></div>
-            <div class="collapse-body grid-3">
-              <div class="field"><label>显著性门槛（%）</label><input id="ext_significanceThreshold" type="number" step="0.5" value="3" /></div>
-              <div class="field"><label>实质性门槛（%）</label><input id="ext_materialityThreshold" type="number" step="0.5" value="5" /></div>
-              <div class="field iso-only"><label>重大间接排放门槛分（5维相加）</label><input id="ext_indirectScoreThreshold" type="number" value="13" /></div>
-              <div class="field"><label>电力排碳系数公告年度</label><input id="ext_powerFactorYear" type="text" value="2024" /></div>
-              <div class="field"><label>电力排碳系数（kg CO2e/kWh）</label><input id="ext_powerFactorValue" type="text" value="0.474" /></div>
-              <div class="field iso-only"><label>生质燃料燃烧 CO2 排放当量（公吨/年）</label><input id="ext_biomassCO2" type="text" value="0.0000" /></div>
-            </div>
-          </div>
-          <div class="collapse-item closed">
-            <div class="collapse-head" onclick="this.parentElement.classList.toggle('closed')">3. 查证与管理程序信息 <span>▾</span></div>
-            <div class="collapse-body grid-3">
-              <div class="field ghg-only"><label>内部查证日期</label><input id="ext_internalVerifyDate" type="text" value="2026年02月15日" /></div>
-              <div class="field ghg-only"><label>查证组长</label><input id="ext_verifyLeader" type="text" value="林志明" /></div>
-              <div class="field ghg-only"><label>查证人员</label><input id="ext_verifyMembers" type="text" value="各部門盤查小組成員" /></div>
-              <div class="field ghg-only"><label>查证保证等级</label><select id="ext_assuranceLevel"><option value="有限保證等級">有限保證等級</option><option value="合理保證等級">合理保證等級</option></select></div>
-              <div class="field iso-only"><label>温室气体盘查管理程序编号</label><input id="ext_ghgProcedureNo" type="text" value="E-QP-02" /></div>
-              <div class="field iso-only"><label>温室气体内部稽核程序编号</label><input id="ext_auditProcedureNo" type="text" value="E-QP-03" /></div>
-              <div class="field iso-only"><label>外部第三方查验机构</label><input id="ext_externalVerifier" type="text" value="台灣檢驗科技股份有限公司（SGS）" /></div>
-              <div class="field iso-only"><label>类别一及类别二保证等级</label><select id="ext_cat12AssuranceLevel"><option value="合理保證等級">合理保證等級</option><option value="有限保證等級">有限保證等級</option></select></div>
-              <div class="field iso-only"><label>类别三至类别六保证等级</label><select id="ext_cat36AssuranceLevel"><option value="有限保證等級">有限保證等級</option><option value="合理保證等級">合理保證等級</option></select></div>
-              <div class="field iso-only col-span-3"><label>查证时程规划</label><textarea id="ext_verifySchedule" rows="3">2025/12 蒐集 1~11 月資料並進行內部稽核
-2026/01 彙整全年度盤查清冊與報告書
-2026/02 執行外部第三方查證作業</textarea></div>
-            </div>
-          </div>
-          <div class="collapse-item closed">
-            <div class="collapse-head" onclick="this.parentElement.classList.toggle('closed')">4. 减量措施与补充说明 <span>▾</span></div>
-            <div class="collapse-body grid-2">
-              <div class="field col-span-2"><label>控管与减量措施规划</label><textarea id="ext_controlMeasures" rows="4">1. 人員出差優先搭乘大眾交通工具（高鐵與捷運）。
-2. 推動辦公區域室溫控管於 26°C，全面汰換為 LED 節能燈具。
-3. 定期保養空調與冰水主機設備，降低冷媒逸散風險。
-4. 逐年提高再生能源使用比例（太陽能屋頂與綠電採購）。</textarea></div>
-              <div class="field col-span-2"><label>基准年补充说明</label><textarea id="ext_baseYearDesc" rows="2">本年度為完整覆蓋各營運據點之盤查年度，設定為基準年。</textarea></div>
-              <div class="field ghg-only col-span-2"><label>范畴三系数与计算补充说明</label><textarea id="ext_scope3CalcNote" rows="2">範疇三各類別優先引用台灣環境部產品碳足跡資訊網最新公告係數，並保留 10 位小數精度。</textarea></div>
-              <div class="field ghg-only col-span-2"><label>不确定性评估总结说明</label><textarea id="ext_uncertaintySummary" rows="2">本廠多數排放源不確定性模式落於模式 A、B，未來將持續提升供應商一級數據比例。</textarea></div>
-              <div class="field iso-only col-span-2"><label>外购电力分摊与资料搜集说明</label><textarea id="ext_powerAllocationNote" rows="2">依據台電電費單實測度數彙整；共用區域電費按租賃坪數比例分攤。</textarea></div>
-              <div class="field iso-only"><label>化粪池设施备注说明</label><textarea id="ext_septicTankNote" rows="2">台北辦公區域接入市政下水道，僅苗栗廠區納入化糞池 CH4 逸散計算。</textarea></div>
-              <div class="field iso-only"><label>采购原物料涵盖范围备注</label><textarea id="ext_purchasedGoodsNote" rows="2">涵蓋主要電子零組件、包材及能源上游排放，係數取自環境部產品碳足跡資訊網。</textarea></div>
-            </div>
           </div>
         </div>
       </section>
@@ -320,7 +248,7 @@
               <tbody>
                 <tr><td>报告语言</td><td><code>languageType = 3</code></td><td>新增繁體中文枚举（保留 1 简体中文、2 English）</td></tr>
                 <tr><td>报告版本</td><td><code>versionTypeList: [7, 8]</code></td><td>7 = 台湾版完整报告 GHG（含清册），8 = 台湾版完整报告 ISO（含清册）</td></tr>
-                <tr><td>扩展参数</td><td><code>POST /enterprise/calculate/report</code></td><td>提交 <code>twReportExt</code> JSON 对象，与模板 <code>{{twExt.*}}</code> 100% 对齐</td></tr>
+                <tr><td>表单字段</td><td><code>POST /enterprise/calculate/report</code></td><td>零新增表单字段，完全复用现有接口与数据模型；未涵盖项在导出文档后手动补充</td></tr>
                 <tr><td>导出接口</td><td><code>GET /enterprise/calculate/report/word/tw/ghg</code><br/><code>GET /enterprise/calculate/report/word/tw/iso</code><br/><code>GET /enterprise/calculate/report/inventory/tw</code></td><td>独立路由，不影响现有 1~6 报告导出逻辑</td></tr>
               </tbody>
             </table>
@@ -330,7 +258,6 @@
     </main>
     <div class="footer-bar" id="footerBar">
       <button class="btn btn-primary" onclick="handleSaveReport()">保存并生成报告记录</button>
-      <button class="btn" onclick="openPreview()">预览字段映射</button>
       <button class="btn" onclick="switchView('list')">查看报告列表</button>
     </div>
   </div>
@@ -388,13 +315,6 @@
   function onVersionChange() {
     const vers = getSelectedVersions();
     const hasTw = vers.some(v => [7, 8].includes(v));
-    const hasGhg = vers.includes(7);
-    const hasIso = vers.includes(8);
-    document.getElementById('twExtCard').style.display = hasTw ? 'block' : 'none';
-    document.getElementById('tagGhg').style.display = hasGhg ? 'inline-flex' : 'none';
-    document.getElementById('tagIso').style.display = hasIso ? 'inline-flex' : 'none';
-    document.querySelectorAll('.ghg-only').forEach(el => { el.style.display = hasGhg ? '' : 'none'; });
-    document.querySelectorAll('.iso-only').forEach(el => { el.style.display = hasIso ? '' : 'none'; });
     if (hasTw) {
       const zhTwRadio = document.querySelector('input[name="languageType"][value="3"]');
       if (zhTwRadio && !zhTwRadio.checked) {
@@ -425,41 +345,7 @@
       mainName: val('f_mainName'),
       mainPhone: val('f_mainPhone'),
       mainEmail: val('f_mainEmail'),
-      twExt: {
-        versionNo: val('ext_versionNo') || 'Ver 1',
-        representativeName: val('ext_representativeName'),
-        companyEnName: val('ext_companyEnName'),
-        taxId: val('ext_taxId'),
-        capitalAmount: val('ext_capitalAmount'),
-        establishedDate: val('ext_establishedDate'),
-        approver: val('ext_approver'),
-        reviewer: val('ext_reviewer'),
-        responsibleDept: val('ext_responsibleDept'),
-        deptManager: val('ext_deptManager'),
-        significanceThreshold: val('ext_significanceThreshold') || '3',
-        materialityThreshold: val('ext_materialityThreshold') || '5',
-        indirectScoreThreshold: val('ext_indirectScoreThreshold') || '13',
-        powerFactorYear: val('ext_powerFactorYear') || '2024',
-        powerFactorValue: val('ext_powerFactorValue') || '0.474',
-        biomassCO2: val('ext_biomassCO2') || '0.0000',
-        internalVerifyDate: val('ext_internalVerifyDate'),
-        verifyLeader: val('ext_verifyLeader'),
-        verifyMembers: val('ext_verifyMembers'),
-        assuranceLevel: val('ext_assuranceLevel'),
-        ghgProcedureNo: val('ext_ghgProcedureNo') || 'E-QP-02',
-        auditProcedureNo: val('ext_auditProcedureNo') || 'E-QP-03',
-        externalVerifier: val('ext_externalVerifier'),
-        cat12AssuranceLevel: val('ext_cat12AssuranceLevel'),
-        cat36AssuranceLevel: val('ext_cat36AssuranceLevel'),
-        verifySchedule: val('ext_verifySchedule'),
-        controlMeasures: val('ext_controlMeasures'),
-        baseYearDesc: val('ext_baseYearDesc'),
-        scope3CalcNote: val('ext_scope3CalcNote'),
-        uncertaintySummary: val('ext_uncertaintySummary'),
-        powerAllocationNote: val('ext_powerAllocationNote'),
-        septicTankNote: val('ext_septicTankNote'),
-        purchasedGoodsNote: val('ext_purchasedGoodsNote'),
-      }
+      twExt: {},
     };
   }
 
