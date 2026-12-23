@@ -231,7 +231,7 @@
             </div>
             <div class="card" style="margin-bottom:0">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>台湾版 ISO 14064-1:2018 报告书模板</b><span class="tag tag-green">10章 / 21表</span></div>
-              <p style="color:var(--muted);font-size:12px;margin:0 0 12px">表4（沿用平台4维重大间接评价 evaluateList）、表6（类别1~4鉴别）、表7（类别1子类×7气体）、表10/11（全公司与各厂区）、表17（10位小数系数）、表20~25（定量+定性不确定性）均为可编辑动态表；配套 6 Sheet ISO 盘查清册。</p>
+              <p style="color:var(--muted);font-size:12px;margin:0 0 12px">表4（沿用平台4维重大间接评价 evaluateList）、表6（类别1~4鉴别）、表7（类别1子类×7气体）、表10/11（全公司与各厂区）、表17（10位小数系数）、表20~25（定量+定性不确定性）均为可编辑动态表；配套 6 Sheet 盘查清册（含 1~27 分三维度数据品质与 95% CI 定量不确定性）。</p>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
                 <a class="btn btn-sm" href="./templates/%E5%8F%B0%E7%81%A3%E7%89%88_%E6%BA%AB%E5%AE%A4%E6%B0%A3%E9%AB%94%E7%9B%A4%E6%9F%A5%E5%A0%B1%E5%91%8A%E6%9B%B8%E6%A8%A1%E7%89%88_ISO14064.docx" download>下载报告书模板 (.docx)</a>
                 <a class="btn btn-sm" href="./templates/%E5%8F%B0%E7%81%A3%E7%89%88_%E6%BA%AB%E5%AE%A4%E6%B0%A3%E9%AB%94%E7%9B%A4%E6%9F%A5%E6%B8%85%E5%86%8A%E6%A8%A1%E7%89%88_ISO14064.xlsx" download>下载盘查清册模板 (.xlsx)</a>
@@ -457,13 +457,8 @@
         '{{isoSummary.cat1Ratio}}': '3.70', '{{isoSummary.cat2Ratio}}': '10.32', '{{isoSummary.cat3Ratio}}': '13.43', '{{isoSummary.cat4Ratio}}': '72.55', '{{isoSummary.cat5Ratio}}': '0.00',
         '{{isoCat1.fixed}}': '0.0543', '{{isoCat1.mobile}}': '15.2778', '{{isoCat1.process}}': '0.0000', '{{isoCat1.fugitive}}': '4.4666',
         '{{isoCat1.fixedRatio}}': '0.01', '{{isoCat1.mobileRatio}}': '2.86', '{{isoCat1.processRatio}}': '0.00', '{{isoCat1.fugitiveRatio}}': '0.84',
-        '{{data.oneScore}}': '14.20', '{{data.oneGrade}}': '第2級（優秀）',
-        '{{data.twoScore}}': '18.00', '{{data.twoGrade}}': '第1級（極佳）',
-        '{{data.threeScore}}': '8.50', '{{data.threeGrade}}': '第3級（良好）',
-        '{{data.fourScore}}': '7.20', '{{data.fourGrade}}': '第3級（良好）',
-        '{{data.fiveScore}}': '-', '{{data.fiveGrade}}': '-',
-        '{{data.sixScore}}': '-', '{{data.sixGrade}}': '-',
-        '{{data.totalScore}}': '12.65', '{{data.totalGrade}}': '第2級（優秀）',
+        '{{qualitativeUnc.grade}}': '第一級', '{{qualitativeUnc.avgScore}}': '4.11',
+        '{{qualitativeUnc.grade1Count}}': '42', '{{qualitativeUnc.grade2Count}}': '6', '{{qualitativeUnc.grade3Count}}': '0',
         '{{quantUncSummary.assessedEmission}}': '63.3250', '{{quantUncSummary.cat12Total}}': '74.9853', '{{quantUncSummary.coverageRatio}}': '84.45',
         '{{quantUncSummary.lower}}': '-6.17', '{{quantUncSummary.upper}}': '+6.22',
 '{{@orgChartImg}}': '[組織架構圖由控制計劃自動帶入]', '{{@sitePieChartImg}}': '[各據點排放占比圖由後端自動生成]',
